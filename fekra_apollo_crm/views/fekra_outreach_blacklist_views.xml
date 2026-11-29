@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fekra_outreach_blacklist_view_list" model="ir.ui.view">
+        <field name="name">fekra.outreach.blacklist.list</field>
+        <field name="model">fekra.outreach.blacklist</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="name"/>
+                <field name="entry_type"/>
+                <field name="reason"/>
+                <field name="note"/>
+                <field name="date"/>
+            </list>
+        </field>
+    </record>
+    <record id="fekra_outreach_blacklist_view_search" model="ir.ui.view">
+        <field name="name">fekra.outreach.blacklist.search</field>
+        <field name="model">fekra.outreach.blacklist</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="emails" string="Emails" domain="[('entry_type', '=', 'email')]"/>
+                <filter name="domains" string="Domains" domain="[('entry_type', '=', 'domain')]"/>
+                <filter name="group_reason" string="Reason" context="{'group_by': 'reason'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="fekra_outreach_blacklist_action" model="ir.actions.act_window">
+        <field name="name">Outreach Blacklist</field>
+        <field name="res_model">fekra.outreach.blacklist</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="fekra_outreach_blacklist_menu" name="Outreach Blacklist"
+              parent="crm.crm_menu_config" action="fekra_outreach_blacklist_action" sequence="90"/>
+</odoo>

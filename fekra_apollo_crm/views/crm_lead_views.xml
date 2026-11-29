@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_apollo" model="ir.ui.view">
+        <field name="name">crm.lead.form.apollo</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="outreach_blocked" invisible="1"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <widget name="web_ribbon" title="Outreach Blocked" bg_color="text-bg-danger" invisible="not outreach_blocked"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Apollo &amp; Outreach" name="apollo_outreach">
+                    <div class="alert alert-danger" role="alert" invisible="not outreach_blocked">
+                        Outreach blocked: <field name="outreach_block_reason" class="oe_inline"/>
+                    </div>
+                    <group>
+                        <group string="Apollo">
+                            <field name="apollo_person_id"/>
+                            <field name="apollo_org_id"/>
+                            <field name="linkedin_url" widget="url"/>
+                            <field name="function" string="Job Title"/>
+                            <field name="company_size"/>
+                            <field name="industry"/>
+                            <field name="apollo_country"/>
+                            <field name="last_sync_date"/>
+                        </group>
+                        <group string="Outreach">
+                            <field name="offer"/>
+                            <field name="apollo_sequence_id"/>
+                            <field name="sequence_state"/>
+                            <field name="first_email_date"/>
+                            <field name="email_verdict"/>
+                            <field name="email_catch_all"/>
+                            <field name="blacklisted"/>
+                            <field name="bounce"/>
+                            <field name="bounce_date" invisible="not bounce"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_list_apollo" model="ir.ui.view">
+        <field name="name">crm.lead.list.apollo</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="offer" optional="show"/>
+                <field name="sequence_state" optional="show" widget="badge"
+                       decoration-success="sequence_state == 'replied'" decoration-danger="sequence_state == 'bounced'"/>
+                <field name="outreach_blocked" optional="show" widget="boolean"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_kanban_apollo" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.apollo</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="outreach_blocked" invisible="1"/>
+                <span class="badge text-bg-danger ms-1" invisible="not outreach_blocked">Blocked</span>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_search_apollo" model="ir.ui.view">
+        <field name="name">crm.lead.search.apollo</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="apollo_person_id"/>
+                <separator/>
+                <filter name="outreach_blocked" string="Blocked" domain="[('outreach_blocked', '=', True)]"/>
+                <filter name="offer_odoo" string="Odoo Offer" domain="[('offer', '=', 'odoo')]"/>
+                <filter name="offer_custom" string="Custom Offer" domain="[('offer', '=', 'custom_software')]"/>
+                <filter name="seq_replied" string="Replied" domain="[('sequence_state', '=', 'replied')]"/>
+                <separator/>
+                <filter name="group_offer" string="Offer" context="{'group_by': 'offer'}"/>
+                <filter name="group_sequence_state" string="Sequence State" context="{'group_by': 'sequence_state'}"/>
+                <filter name="group_apollo_country" string="Country (Apollo)" context="{'group_by': 'apollo_country'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
