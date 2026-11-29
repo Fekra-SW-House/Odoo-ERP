@@ -12,7 +12,13 @@ class ProductTemplate(models.Model):
     fx_yearly_only = fields.Boolean("Yearly-only item",
                                     help="Price is per year: the Yearly plan price equals the computed price.")
     fx_rate = fields.Float("Current rate (EGP)", compute="_compute_fx_preview", digits=(16, 4))
-    fx_egp_cost = fields.Float("EGP cost (preview)", compute="_compute_fx_preview", digits=(16, 2))
+    fx_egp_cost = fields.Float("Client cost basis (EGP)", compute="_compute_fx_preview", digits=(16, 2),
+                               help="Cost shown to the client before fees (stored in the product Cost field). "
+                                    "NOT Fekra's internal cost.")
+    fekra_internal_cost = fields.Float("Internal cost (EGP)", digits=(16, 2),
+                                       help="Real internal cost to Fekra (to be provided). Margin uses this field only.")
+    fekra_margin = fields.Float("Margin (EGP)", compute="_compute_fekra_margin", digits=(16, 2))
+    fekra_margin_pct = fields.Float("Margin %", compute="_compute_fekra_margin", digits=(16, 2))
     fx_egp_price = fields.Float("EGP price (preview)", compute="_compute_fx_preview", digits=(16, 2))
 
     def _fx_rate_for(self, currency, company=None):
@@ -39,6 +45,15 @@ class ProductTemplate(models.Model):
     def _compute_fx_preview(self):
         for t in self:
             t.fx_rate, t.fx_egp_cost, t.fx_egp_price = t._fx_values()
+
+    @api.depends("list_price", "fekra_internal_cost")
+    def _compute_fekra_margin(self):
+        for t in self:
+            if t.fekra_internal_cost:
+                t.fekra_margin = t.list_price - t.fekra_internal_cost
+                t.fekra_margin_pct = t.list_price and t.fekra_margin / t.list_price * 100.0 or 0.0
+            else:
+                t.fekra_margin = t.fekra_margin_pct = 0.0
 
     def _fx_plan_items(self):
         Item = self.env["product.pricelist.item"]

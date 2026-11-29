@@ -1,6 +1,6 @@
 {
     "name": "Fekra FX Pricing (EGP)",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "summary": "EGP pricing from foreign-currency vendor costs with an editable USD/EUR rate",
     "author": "Fekra House",
     "license": "LGPL-3",

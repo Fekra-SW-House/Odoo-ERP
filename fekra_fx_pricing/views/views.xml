@@ -20,9 +20,14 @@
                             <field name="fx_egp_cost" readonly="1"/>
                             <field name="fx_egp_price" readonly="1"/>
                         </group>
+                        <group string="Internal cost (Fekra)">
+                            <field name="fekra_internal_cost"/>
+                            <field name="fekra_margin" readonly="1" invisible="not fekra_internal_cost"/>
+                            <field name="fekra_margin_pct" readonly="1" invisible="not fekra_internal_cost"/>
+                        </group>
                     </group>
                     <button name="action_fx_recompute_ui" type="object" string="Recompute price from FX" class="btn-secondary"/>
-                    <div class="text-muted">Price = (EGP cost + max(card fee % × cost, min fee)) × (1 + service fee %). Edit the USD/EUR rate in Accounting › Configuration › Currencies; prices recompute automatically.</div>
+                    <div class="text-muted">The product Cost field holds the CLIENT cost basis (what the client sees before fees), not Fekra's internal cost. Price = (client cost basis + max(card fee % × cost, min fee)) × (1 + service fee %). Edit the USD/EUR rate in Accounting › Configuration › Currencies; prices recompute automatically.</div>
                 </page>
             </xpath>
         </field>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fekra_claim_wizard_form" model="ir.ui.view">
+        <field name="name">fekra.claim.wizard.form</field>
+        <field name="model">fekra.claim.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Monthly Claim">
+                <group>
+                    <field name="partner_id"/>
+                    <field name="month"/>
+                </group>
+                <div class="text-muted">Creates ONE quotation with a section per department (subscription) and member × tool lines. Partial months are prorated by day.</div>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate claim" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_fekra_claim_wizard" model="ir.actions.act_window">
+        <field name="name">Monthly Claim</field>
+        <field name="res_model">fekra.claim.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="action_fekra_claims" model="ir.actions.act_window">
+        <field name="name">Monthly Claims</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("fekra_is_claim", "=", True)]</field>
+        <field name="context">{"default_fekra_is_claim": True}</field>
+    </record>
+    <menuitem id="menu_fekra_claim_root" name="Monthly Claim" parent="sale.sale_menu_root" sequence="25"/>
+    <menuitem id="menu_fekra_claim_wizard" name="Generate Monthly Claim" parent="menu_fekra_claim_root"
+              action="action_fekra_claim_wizard" sequence="1"/>
+    <menuitem id="menu_fekra_claims" name="Monthly Claims" parent="menu_fekra_claim_root"
+              action="action_fekra_claims" sequence="2"/>
+</odoo>

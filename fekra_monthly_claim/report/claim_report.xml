@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fekra_claim" model="ir.actions.report">
+        <field name="name">المطالبة الشهرية / Monthly Claim</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fekra_monthly_claim.report_claim</field>
+        <field name="report_file">fekra_monthly_claim.report_claim</field>
+        <field name="print_report_name">'claim_%s' % (object.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_claim_document">
+        <t t-call="web.basic_layout">
+            <t t-set="cur" t-value="o.currency_id"/>
+            <div class="page" dir="rtl" style="direction: rtl; text-align: right; font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 12px;">
+                <table style="width:100%; border-bottom: 2px solid #1f3a5f; margin-bottom: 10px;">
+                    <tr>
+                        <td style="text-align:right;">
+                            <div style="font-size:20px; font-weight:bold; color:#1f3a5f;">بيت الفكره للابداع</div>
+                            <div>Fekra House | بيت الفكرة</div>
+                            <div>الرقم الضريبي: 577123130</div>
+                        </td>
+                        <td style="text-align:left;">
+                            <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height:70px;"/>
+                        </td>
+                    </tr>
+                </table>
+                <h3 style="text-align:center;">المطالبة الشهرية — Monthly Subscription Statement</h3>
+                <table style="width:100%; margin-bottom:10px;">
+                    <tr><td><b>العميل:</b> <span t-field="o.partner_id.name"/></td>
+                        <td><b>رقم المطالبة:</b> <span t-field="o.name"/></td></tr>
+                    <tr><td><b>الشهر:</b> <span t-esc="o.fekra_claim_month and o.fekra_claim_month.strftime('%m/%Y') or ''"/></td>
+                        <td><b>التاريخ:</b> <span t-esc="o.date_order and o.date_order.strftime('%Y-%m-%d') or ''"/></td></tr>
+                </table>
+                <table class="table table-sm" style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#1f3a5f; color:#fff;">
+                            <th style="text-align:right;">البيان (العضو × الأداة)</th>
+                            <th style="text-align:center;">الكمية</th>
+                            <th style="text-align:center;">السعر</th>
+                            <th style="text-align:center;">الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="o.fekra_claim_sections()" t-as="sec">
+                            <tr style="background:#e8eef6;"><td colspan="4"><b t-esc="sec['name']"/></td></tr>
+                            <tr t-foreach="sec['lines']" t-as="l">
+                                <td t-esc="l.name"/>
+                                <td style="text-align:center;" t-esc="'%g' % l.product_uom_qty"/>
+                                <td style="text-align:center;" t-esc="'{:,.2f}'.format(l.price_unit)"/>
+                                <td style="text-align:center;" t-esc="'{:,.2f}'.format(l.price_subtotal)"/>
+                            </tr>
+                            <tr><td colspan="3" style="text-align:left;"><b>إجمالي <t t-esc="sec['name']"/></b></td>
+                                <td style="text-align:center;"><b t-esc="'{:,.2f}'.format(sec['subtotal'])"/></td></tr>
+                        </t>
+                    </tbody>
+                </table>
+                <table style="width:55%; margin-right:auto; margin-left:0; border:1px solid #1f3a5f;" class="table table-sm">
+                    <tr><td>الإجمالي قبل الضريبة</td><td style="text-align:left;" t-esc="'{:,.2f}'.format(o.amount_untaxed)"/></tr>
+                    <tr><td>ضريبة القيمة المضافة (10%)</td><td style="text-align:left;" t-esc="'{:,.2f}'.format(o.amount_tax)"/></tr>
+                    <tr><td><b>الإجمالي شامل الضريبة</b></td><td style="text-align:left;"><b t-esc="'{:,.2f}'.format(o.amount_total)"/></td></tr>
+                    <tr><td>رصيد العميل الدائن</td><td style="text-align:left;" t-esc="'{:,.2f}'.format(max(o.fekra_credit_balance, 0.0))"/></tr>
+                    <tr style="background:#e8eef6;"><td><b>المستحق بعد خصم الرصيد</b></td><td style="text-align:left;"><b><t t-esc="'{:,.2f}'.format(o.fekra_amount_due)"/> <t t-esc="cur.name"/></b></td></tr>
+                </table>
+                <div style="margin-top:15px; font-size:10px; color:#555; border-top:1px solid #ccc; padding-top:6px;">
+                    <t t-if="o.fekra_claim_invoiceable">
+                        ملاحظة: هذه مطالبة تسوية لمرة واحدة (فترات جزئية محسوبة بالأيام لتوحيد التجديد في أول كل شهر) ويصدر عنها فاتورة مباشرة.
+                    </t>
+                    <t t-else="">
+                        ملاحظة: هذه المطالبة للاطلاع والموافقة فقط. تصدر الفاتورة الضريبية في أول الشهر من فوترة الاشتراكات المجمعة (فاتورة واحدة للعميل) لتجنب الازدواج.
+                    </t>
+                    <br/>Note: statement for approval; the tax invoice is issued from consolidated subscription invoicing on the 1st (one invoice per customer).
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_claim">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="fekra_monthly_claim.report_claim_document" t-lang="o.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

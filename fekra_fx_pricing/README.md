@@ -10,3 +10,8 @@ EGP pricing for products bought in USD/EUR.
 - Sale orders/subscriptions are never repriced automatically; "Update prices from catalog" button appears when lines differ.
 
 RPC: `product.template.fx_recompute_all()`, `sale.order.fx_price_report(ids)`, `sale.order.action_fx_update_prices(ids)`.
+
+## Client cost basis vs internal cost
+- The product **Cost** (`standard_price`, shown as "Client cost basis (EGP)") is the cost basis shown to the client before fees — NOT Fekra's real cost.
+- `fekra_internal_cost` ("Internal cost (EGP)") is a placeholder for the real internal cost (empty for now).
+- `fekra_margin` / `fekra_margin_pct` = sale price − internal cost; computed only when the internal cost is set (else 0).
