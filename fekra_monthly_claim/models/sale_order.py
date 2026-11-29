@@ -154,7 +154,8 @@ class SaleOrder(models.Model):
             seq += 1
             for v in vals_list:
                 v = dict(v)
-                partial = partial or v.pop("_factor", 1.0) < 1.0
+                factor = v.pop("_factor", 1.0)
+                partial = partial or factor < 1.0
                 v["sequence"] = seq
                 seq += 1
                 lines.append((0, 0, v))

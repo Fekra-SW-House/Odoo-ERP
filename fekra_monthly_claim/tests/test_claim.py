@@ -22,7 +22,7 @@ class TestClaim(TransactionCase):
         partner = self.env["res.partner"].create({"name": "Claim Customer"})
         prod = self.env["product.product"].create({"name": "Tool", "list_price": 100})
         groups = [("Media Team", [{"product_id": prod.id, "name": "m1 x Tool", "product_uom_qty": 1,
-                                   "price_unit": 100.0, "tax_ids": [(6, 0, [])], "_factor": 1.0},
+                                   "price_unit": 100.0, "tax_ids": [(6, 0, [])], "_factor": 0.9},
                                   {"product_id": prod.id, "name": "m2 x Tool", "product_uom_qty": 2,
                                    "price_unit": 50.0, "tax_ids": [(6, 0, [])], "_factor": 1.0}]),
                   ("Ministry", [{"product_id": prod.id, "name": "m3 x Tool", "product_uom_qty": 1,
@@ -39,6 +39,7 @@ class TestClaim(TransactionCase):
         self.assertIn("Media Team", pdf.decode())
         # informational claim cannot be confirmed
         groups[1][1][0]["_factor"] = 1.0
+        groups[0][1][0]["_factor"] = 1.0
         so2 = self.env["sale.order"]._fekra_build_claim(partner, date(2027, 1, 1), groups)
         self.assertFalse(so2.fekra_claim_invoiceable)
         with self.assertRaises(UserError):

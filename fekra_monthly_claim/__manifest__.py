@@ -1,6 +1,6 @@
 {
     "name": "Fekra Monthly Claim (المطالبة الشهرية)",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "summary": "Monthly subscription statement quotation per customer with department sections, credit and Arabic RTL PDF",
     "author": "Fekra House",
     "license": "LGPL-3",
