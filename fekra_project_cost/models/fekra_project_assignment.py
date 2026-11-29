@@ -4,6 +4,18 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
+def fekra_prorate(amount, month, start, end):
+    """Monthly amount prorated by calendar days covered in `month` (1st of month)."""
+    nxt = month + relativedelta(months=1)
+    days = (nxt - month).days
+    s = max(month, start)
+    e = min(nxt - relativedelta(days=1), end) if end else nxt - relativedelta(days=1)
+    covered = (e - s).days + 1
+    if covered <= 0:
+        return 0.0
+    return round(amount * covered / days, 2)
+
+
 class FekraProjectAssignment(models.Model):
     _name = "fekra.project.assignment"
     _description = "Employee assignment to a project (monthly salary cost)"
@@ -23,6 +35,18 @@ class FekraProjectAssignment(models.Model):
     months_charged = fields.Integer(compute="_compute_fekra_cost")
     tasks_done = fields.Integer(compute="_compute_fekra_tasks")
     tasks_open = fields.Integer(compute="_compute_fekra_tasks")
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {"monthly_salary", "date_start", "date_end"} & set(vals):
+            for r in self:
+                for line in r.line_ids:
+                    m = fields.Date.to_date(line.fekra_month + "-01")
+                    if m < r.date_start.replace(day=1) or (r.date_end and m > r.date_end):
+                        line.unlink()
+                    else:
+                        line.amount = -fekra_prorate(r.monthly_salary, m, r.date_start, r.date_end)
+        return res
 
     @api.constrains("date_start", "date_end")
     def _check_fekra_dates(self):
@@ -70,7 +94,7 @@ class FekraProjectAssignment(models.Model):
                 created |= Line.create({
                     "name": f"Salary {r.employee_id.name} {key}",
                     "date": m,
-                    "amount": -r.monthly_salary,
+                    "amount": -fekra_prorate(r.monthly_salary, m, r.date_start, r.date_end),
                     "currency_id": r.currency_id.id,
                     "account_id": account.id,
                     "fekra_assignment_id": r.id,

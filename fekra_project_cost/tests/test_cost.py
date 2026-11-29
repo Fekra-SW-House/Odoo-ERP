@@ -18,8 +18,8 @@ class TestFekraCost(TransactionCase):
         self.assertEqual(self.a.months_charged, 3)
         self.a.action_generate_cost_lines(upto=date(2026, 12, 29))
         self.assertEqual(self.a.months_charged, 3)
-        self.assertEqual(self.a.cost_to_date, 3000)
-        self.assertEqual(self.project.fekra_salary_cost, 3000)
+        self.assertEqual(self.a.cost_to_date, round(1000 * 17 / 31, 2) + 2000)
+        self.assertEqual(self.project.fekra_salary_cost, self.a.cost_to_date)
         self.assertEqual(sorted(self.a.line_ids.mapped("fekra_month")), ["2026-07", "2026-08", "2026-09"])
 
     def test_report_tasks(self):
@@ -42,3 +42,9 @@ class TestFekraCost(TransactionCase):
         rep = self.env["project.project"].fekra_cost_report([self.project.id])[0]
         self.assertAlmostEqual(rep["cost_incl_overhead"], 3000 + 1000 * 3000 / rep["salary_cost"] if False else rep["salary_cost"] + rep["overhead_share"])
         self.assertGreater(rep["overhead_share"], 0)
+
+    def test_prorate_half_month(self):
+        self.a.write({"date_start": date(2026, 11, 15), "date_end": False, "monthly_salary": 6000})
+        self.a.action_generate_cost_lines(upto=date(2026, 12, 2))
+        amounts = {l.fekra_month: l.amount for l in self.a.line_ids}
+        self.assertEqual(amounts, {"2026-11": -3200.0, "2026-12": -6000.0})

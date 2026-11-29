@@ -1,6 +1,7 @@
 from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from .fekra_project_assignment import fekra_prorate
 
 
 class FekraOverheadItem(models.Model):
@@ -30,10 +31,15 @@ class FekraOverheadItem(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        if "monthly_amount" in vals:
-            # amount confirmed later: reprice existing monthly lines
+        if {"monthly_amount", "date_start", "date_end"} & set(vals):
+            # amount/dates confirmed later: reprice existing monthly lines (prorated)
             for r in self:
-                r.line_ids.write({"amount": -r.monthly_amount})
+                for line in r.line_ids:
+                    m = fields.Date.to_date(line.fekra_month + "-01")
+                    if m < r.date_start.replace(day=1) or (r.date_end and m > r.date_end):
+                        line.unlink()
+                    else:
+                        line.amount = -fekra_prorate(r.monthly_amount, m, r.date_start, r.date_end)
         return res
 
     def action_generate_cost_lines(self, upto=None):
@@ -48,7 +54,7 @@ class FekraOverheadItem(models.Model):
                 key = m.strftime("%Y-%m")
                 if key not in done:
                     created |= Line.create({
-                        "name": f"Overhead {r.name} {key}", "date": m, "amount": -r.monthly_amount,
+                        "name": f"Overhead {r.name} {key}", "date": m, "amount": -fekra_prorate(r.monthly_amount, m, r.date_start, r.date_end),
                         "currency_id": r.currency_id.id, "account_id": r.account_id.id,
                         "fekra_overhead_id": r.id, "fekra_employee_id": r.employee_id.id or False,
                         "fekra_month": key,
