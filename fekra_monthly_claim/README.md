@@ -22,4 +22,4 @@ Next invoice date after month end → already covered, skipped. Yearly plans app
 
 Credit shown = −(unreconciled posted receivable residual) of the customer at generation; editable on the claim tab.
 
-RPC: `sale.order.fekra_create_claim(partner_id, 'YYYY-MM-01')` → order id. Report: `fekra_monthly_claim.report_claim`.
+RPC: `sale.order.fekra_create_claim(partner_id, 'YYYY-MM-01')` → order id; `sale.order.fekra_claim_pdf([id])` → base64 PDF. Report: `fekra_monthly_claim.report_claim`.

@@ -88,6 +88,12 @@ class SaleOrder(models.Model):
                     "consolidated subscription invoicing on the 1st (avoids double billing).", o.name))
         return super().action_confirm()
 
+    def fekra_claim_pdf(self):
+        """RPC: base64 PDF of the claim report for these orders."""
+        import base64
+        pdf, _t = self.env["ir.actions.report"]._render_qweb_pdf("fekra_monthly_claim.report_claim", self.ids)
+        return base64.b64encode(pdf).decode()
+
     def action_fekra_claim_approve(self):
         self.write({"fekra_claim_approved": True})
 
