@@ -28,3 +28,36 @@ ids = m.execute_kw(db, uid, key, "crm.lead", "apollo_upsert", [[{
 }]])
 ```
 Blacklist: `m.execute_kw(db, uid, key, "fekra.outreach.blacklist", "create", [[{"name": "bad.com", "reason": "catch_all"}]])`.
+
+
+## Lead source & outreach email log (v19.0.1.1.0)
+
+- **Lead Source** (`lead_source`): apollo, apify_google_maps, apify_linkedin, apify_other,
+  linkedin_inbound, website, manual (default), other — plus free-text `source_detail`
+  (Apify actor name / Apollo search name). Shown as a badge on kanban cards and in the list.
+- **Outreach Email Log** (`fekra.outreach.email`): one row per sequence step with status
+  scheduled / sent / opened / replied / bounced / skipped, `scheduled_date`, `sent_date`,
+  `apollo_message_id`, `sequence`. On the lead: **Emails** smart button + "Outreach Emails" tab.
+- Computed (stored) on the lead: `emails_sent_count` (sent/opened/replied/bounced),
+  `next_email_date` (earliest scheduled), `last_email_date`, `outreach_status_label`
+  (e.g. `Sent 2 · next 01/12`).
+- Filters: *Emails scheduled*, *Emails sent*, *Source: Apollo*, *Source: Apify*; group by *Source*.
+- Menu: **CRM > Outreach > Email Log** (list + calendar on scheduled date) and
+  **Sent Emails (Calendar)** (calendar on sent date).
+
+### apollo_upsert with source + emails
+
+```python
+env["crm.lead"].apollo_upsert([{
+    "apollo_person_id": "abc", "email_from": "ceo@acme.com",
+    "lead_source": "apollo",            # new leads default to "apollo"
+    "source_detail": "Egypt CTOs search",
+    "emails": [
+        {"step": 1, "subject": "Hi", "status": "sent", "sent_date": "2026-11-25 08:00:00",
+         "sequence": "Odoo offer", "apollo_message_id": "m1"},
+        {"step": 2, "subject": "Follow up", "status": "scheduled",
+         "scheduled_date": "2026-12-01 08:00:00", "sequence": "Odoo offer"},
+    ],
+}])
+```
+Emails are upserted by (lead, step, sequence), so re-syncing updates statuses without duplicates.

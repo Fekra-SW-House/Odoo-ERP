@@ -5,6 +5,11 @@
         <field name="model">crm.lead</field>
         <field name="inherit_id" ref="crm.crm_lead_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_outreach_emails" type="object" class="oe_stat_button" icon="fa-envelope">
+                    <field name="outreach_email_count" widget="statinfo" string="Emails"/>
+                </button>
+            </xpath>
             <xpath expr="//sheet" position="inside">
                 <field name="outreach_blocked" invisible="1"/>
             </xpath>
@@ -27,6 +32,10 @@
                             <field name="apollo_country"/>
                             <field name="last_sync_date"/>
                         </group>
+                        <group string="Source">
+                            <field name="lead_source"/>
+                            <field name="source_detail"/>
+                        </group>
                         <group string="Outreach">
                             <field name="offer"/>
                             <field name="apollo_sequence_id"/>
@@ -40,6 +49,30 @@
                         </group>
                     </group>
                 </page>
+                <page string="Outreach Emails" name="outreach_emails">
+                    <group>
+                        <group>
+                            <field name="emails_sent_count"/>
+                            <field name="outreach_status_label"/>
+                        </group>
+                        <group>
+                            <field name="next_email_date"/>
+                            <field name="last_email_date"/>
+                        </group>
+                    </group>
+                    <field name="outreach_email_ids">
+                        <list editable="bottom" decoration-info="status == 'scheduled'"
+                              decoration-success="status == 'replied'" decoration-danger="status == 'bounced'">
+                            <field name="sequence"/>
+                            <field name="step"/>
+                            <field name="subject"/>
+                            <field name="status" widget="badge"/>
+                            <field name="scheduled_date"/>
+                            <field name="sent_date"/>
+                            <field name="apollo_message_id" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>
@@ -50,9 +83,12 @@
         <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
         <field name="arch" type="xml">
             <xpath expr="//list" position="inside">
+                <field name="lead_source" optional="show" widget="badge"/>
                 <field name="offer" optional="show"/>
                 <field name="sequence_state" optional="show" widget="badge"
                        decoration-success="sequence_state == 'replied'" decoration-danger="sequence_state == 'bounced'"/>
+                <field name="emails_sent_count" optional="show" string="Emails Sent"/>
+                <field name="next_email_date" optional="show" widget="date"/>
                 <field name="outreach_blocked" optional="show" widget="boolean"/>
             </xpath>
         </field>
@@ -66,6 +102,15 @@
             <xpath expr="//field[@name='name']" position="after">
                 <field name="outreach_blocked" invisible="1"/>
                 <span class="badge text-bg-danger ms-1" invisible="not outreach_blocked">Blocked</span>
+                <div class="small">
+                    <field name="lead_source" widget="badge" class="me-1"/>
+                    <span invisible="not next_email_date" class="text-info">
+                        <i class="fa fa-envelope-o" title="Next email"/> next <field name="next_email_date" widget="date"/>
+                    </span>
+                    <span invisible="not emails_sent_count" class="text-muted ms-1">
+                        sent <field name="emails_sent_count"/>
+                    </span>
+                </div>
             </xpath>
         </field>
     </record>
@@ -83,6 +128,13 @@
                 <filter name="offer_custom" string="Custom Offer" domain="[('offer', '=', 'custom_software')]"/>
                 <filter name="seq_replied" string="Replied" domain="[('sequence_state', '=', 'replied')]"/>
                 <separator/>
+                <filter name="emails_scheduled" string="Emails scheduled" domain="[('next_email_date', '!=', False)]"/>
+                <filter name="emails_sent" string="Emails sent" domain="[('emails_sent_count', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="source_apollo" string="Source: Apollo" domain="[('lead_source', '=', 'apollo')]"/>
+                <filter name="source_apify" string="Source: Apify" domain="[('lead_source', 'in', ('apify_google_maps', 'apify_linkedin', 'apify_other'))]"/>
+                <separator/>
+                <filter name="group_lead_source" string="Source" context="{'group_by': 'lead_source'}"/>
                 <filter name="group_offer" string="Offer" context="{'group_by': 'offer'}"/>
                 <filter name="group_sequence_state" string="Sequence State" context="{'group_by': 'sequence_state'}"/>
                 <filter name="group_apollo_country" string="Country (Apollo)" context="{'group_by': 'apollo_country'}"/>
