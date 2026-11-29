@@ -1,0 +1,21 @@
+{
+    "name": "Fekra Project Cost",
+    "summary": "Monthly salary cost allocation per project (employee assignments) + ClickUp task ids",
+    "version": "19.0.1.0.0",
+    "description": "See README.md",
+    "category": "Services/Project",
+    "author": "Fekra House",
+    "website": "https://fekrahouse.org",
+    "license": "LGPL-3",
+    "depends": ["project", "hr", "analytic"],
+    "data": [
+        "security/ir.model.access.csv",
+        "data/ir_cron.xml",
+        "views/fekra_project_assignment_views.xml",
+        "views/project_views.xml",
+        "views/fekra_overhead_views.xml",
+        "data/ir_config_parameter.xml",
+    ],
+    "installable": True,
+    "application": False,
+}

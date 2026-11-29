@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fekra_overhead_item_list" model="ir.ui.view">
+        <field name="name">fekra.overhead.item.list</field>
+        <field name="model">fekra.overhead.item</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/><field name="category"/><field name="employee_id"/>
+                <field name="account_id"/><field name="monthly_amount" sum="Monthly"/>
+                <field name="date_start"/><field name="date_end"/>
+                <field name="cost_to_date" sum="Total"/><field name="notes"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_fekra_overhead_item" model="ir.actions.act_window">
+        <field name="name">Overheads</field>
+        <field name="res_model">fekra.overhead.item</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_fekra_overhead_item" name="Overheads" parent="project.menu_project_config"
+              action="action_fekra_overhead_item" sequence="91"/>
+</odoo>

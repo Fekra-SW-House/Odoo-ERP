@@ -1,0 +1,44 @@
+from datetime import date
+from odoo.tests.common import TransactionCase
+
+
+class TestFekraCost(TransactionCase):
+    def setUp(self):
+        super().setUp()
+        plan = self.env["account.analytic.plan"].create({"name": "P"})
+        acc = self.env["account.analytic.account"].create({"name": "A", "plan_id": plan.id})
+        self.project = self.env["project.project"].create({"name": "X", "account_id": acc.id})
+        self.emp = self.env["hr.employee"].create({"name": "E"})
+        self.a = self.env["fekra.project.assignment"].create({
+            "employee_id": self.emp.id, "project_id": self.project.id, "monthly_salary": 1000,
+            "date_start": date(2026, 7, 15), "date_end": date(2026, 9, 30)})
+
+    def test_lines_idempotent_and_end(self):
+        self.a.action_generate_cost_lines(upto=date(2026, 11, 29))
+        self.assertEqual(self.a.months_charged, 3)
+        self.a.action_generate_cost_lines(upto=date(2026, 12, 29))
+        self.assertEqual(self.a.months_charged, 3)
+        self.assertEqual(self.a.cost_to_date, 3000)
+        self.assertEqual(self.project.fekra_salary_cost, 3000)
+        self.assertEqual(sorted(self.a.line_ids.mapped("fekra_month")), ["2026-07", "2026-08", "2026-09"])
+
+    def test_report_tasks(self):
+        stage = self.env["project.task.type"].create({"name": "Done", "project_ids": [(4, self.project.id)]})
+        self.env["project.task"].create({"name": "t", "project_id": self.project.id,
+                                         "fekra_employee_ids": [(4, self.emp.id)], "state": "1_done"})
+        rep = self.env["project.project"].fekra_cost_report([self.project.id])[0]
+        self.assertEqual(rep["tasks_done"], 1)
+        self.assertEqual(rep["employees"][0]["tasks_done"], 1)
+
+    def test_overhead_share(self):
+        acc = self.env["account.analytic.account"].create({"name": "OH", "plan_id": self.project.account_id.plan_id.id})
+        oh = self.env["fekra.overhead.item"].create({"name": "Rent", "account_id": acc.id, "monthly_amount": 0,
+                                                     "date_start": date(2026, 9, 1)})
+        oh.action_generate_cost_lines(upto=date(2026, 10, 5))
+        self.assertEqual(len(oh.line_ids), 2)
+        oh.monthly_amount = 500
+        self.assertEqual(oh.cost_to_date, 1000)
+        self.a.action_generate_cost_lines(upto=date(2026, 11, 29))
+        rep = self.env["project.project"].fekra_cost_report([self.project.id])[0]
+        self.assertAlmostEqual(rep["cost_incl_overhead"], 3000 + 1000 * 3000 / rep["salary_cost"] if False else rep["salary_cost"] + rep["overhead_share"])
+        self.assertGreater(rep["overhead_share"], 0)

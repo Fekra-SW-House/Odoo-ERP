@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fekra_assignment_user,fekra.project.assignment user,model_fekra_project_assignment,project.group_project_user,1,0,0,0
+access_fekra_assignment_manager,fekra.project.assignment manager,model_fekra_project_assignment,project.group_project_manager,1,1,1,1
+access_fekra_overhead_user,fekra.overhead.item user,model_fekra_overhead_item,project.group_project_user,1,0,0,0
+access_fekra_overhead_manager,fekra.overhead.item manager,model_fekra_overhead_item,project.group_project_manager,1,1,1,1

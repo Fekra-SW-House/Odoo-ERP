@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fekra_project_assignment_list" model="ir.ui.view">
+        <field name="name">fekra.project.assignment.list</field>
+        <field name="model">fekra.project.assignment</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="project_id"/>
+                <field name="employee_id"/>
+                <field name="monthly_salary" sum="Monthly"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="months_charged"/>
+                <field name="cost_to_date" sum="Total"/>
+                <field name="tasks_done"/>
+                <field name="tasks_open"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="fekra_project_assignment_form" model="ir.ui.view">
+        <field name="name">fekra.project.assignment.form</field>
+        <field name="model">fekra.project.assignment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate_cost_lines" type="object" string="Generate cost lines" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="project_id"/>
+                            <field name="monthly_salary"/>
+                            <field name="currency_id"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="cost_to_date"/>
+                            <field name="tasks_done"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                    <field name="line_ids" readonly="1">
+                        <list><field name="fekra_month"/><field name="name"/><field name="amount" sum="Total"/></list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_fekra_project_assignment" model="ir.actions.act_window">
+        <field name="name">Project Team Cost</field>
+        <field name="res_model">fekra.project.assignment</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_groupby_project': 1}</field>
+    </record>
+    <menuitem id="menu_fekra_project_assignment" name="Team Cost" parent="project.menu_project_config"
+              action="action_fekra_project_assignment" sequence="90"/>
+</odoo>

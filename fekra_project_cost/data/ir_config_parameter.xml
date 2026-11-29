@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="param_allocate_overhead" model="ir.config_parameter">
+        <field name="key">fekra_project_cost.allocate_overhead</field>
+        <field name="value">1</field>
+    </record>
+</odoo>

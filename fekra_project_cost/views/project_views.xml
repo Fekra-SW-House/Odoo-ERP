@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_form_fekra_cost" model="ir.ui.view">
+        <field name="name">project.project.form.fekra.cost</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_fekra_view_cost" type="object" class="oe_stat_button" icon="fa-money"
+                        groups="project.group_project_manager">
+                    <field name="fekra_salary_cost" widget="statinfo" string="Salary cost"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Team Cost" name="fekra_team_cost" groups="project.group_project_manager">
+                    <field name="fekra_clickup_list_ids"/>
+                    <field name="fekra_assignment_ids" context="{'active_test': False}">
+                        <list editable="bottom">
+                            <field name="employee_id"/><field name="monthly_salary"/>
+                            <field name="date_start"/><field name="date_end"/>
+                            <field name="cost_to_date"/><field name="tasks_done"/><field name="notes"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="project_task_form_fekra_clickup" model="ir.ui.view">
+        <field name="name">project.task.form.fekra.clickup</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="ClickUp" name="fekra_clickup">
+                    <group>
+                        <field name="fekra_clickup_id"/>
+                        <field name="fekra_clickup_url" widget="url"/>
+                        <field name="fekra_clickup_status"/>
+                        <field name="fekra_employee_ids" widget="many2many_tags"/>
+                        <field name="fekra_date_closed"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
