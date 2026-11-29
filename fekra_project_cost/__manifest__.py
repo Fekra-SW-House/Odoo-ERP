@@ -1,7 +1,7 @@
 {
     "name": "Fekra Project Cost",
     "summary": "Monthly salary cost allocation per project (employee assignments) + ClickUp task ids",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "description": "See README.md",
     "category": "Services/Project",
     "author": "Fekra House",

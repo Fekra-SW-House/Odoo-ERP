@@ -3,3 +3,5 @@ access_fekra_assignment_user,fekra.project.assignment user,model_fekra_project_a
 access_fekra_assignment_manager,fekra.project.assignment manager,model_fekra_project_assignment,project.group_project_manager,1,1,1,1
 access_fekra_overhead_user,fekra.overhead.item user,model_fekra_overhead_item,project.group_project_user,1,0,0,0
 access_fekra_overhead_manager,fekra.overhead.item manager,model_fekra_overhead_item,project.group_project_manager,1,1,1,1
+access_fekra_other_cost_user,fekra.project.other.cost user,model_fekra_project_other_cost,project.group_project_user,1,0,0,0
+access_fekra_other_cost_manager,fekra.project.other.cost manager,model_fekra_project_other_cost,project.group_project_manager,1,1,1,1

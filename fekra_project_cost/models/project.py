@@ -1,4 +1,7 @@
+from datetime import date
+from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
+from .fekra_project_assignment import fekra_prorate
 
 
 class ProjectProject(models.Model):
@@ -8,6 +11,68 @@ class ProjectProject(models.Model):
     fekra_clickup_list_ids = fields.Char("ClickUp list ids", help="Comma separated")
     fekra_salary_cost = fields.Monetary(compute="_compute_fekra_salary_cost", string="Salary cost",
                                         currency_field="currency_id")
+
+    fekra_contract_value = fields.Monetary("Contract value (EGP)", currency_field="currency_id")
+    fekra_other_cost_ids = fields.One2many("fekra.project.other.cost", "project_id", string="Other direct costs")
+    fekra_other_cost = fields.Monetary(compute="_compute_fekra_profit", string="Other costs", currency_field="currency_id")
+    fekra_direct_cost = fields.Monetary(compute="_compute_fekra_profit", string="Total direct cost", currency_field="currency_id")
+    fekra_profit = fields.Monetary(compute="_compute_fekra_profit", string="Profit to date", currency_field="currency_id")
+    fekra_margin = fields.Float(compute="_compute_fekra_profit", string="Margin %", digits=(16, 1))
+    fekra_projection_date = fields.Date(compute="_compute_fekra_profit", string="Projected to")
+    fekra_projected_salary = fields.Monetary(compute="_compute_fekra_profit", string="Projected salaries", currency_field="currency_id")
+    fekra_projected_cost = fields.Monetary(compute="_compute_fekra_profit", string="Projected direct cost", currency_field="currency_id")
+    fekra_projected_profit = fields.Monetary(compute="_compute_fekra_profit", string="Projected profit", currency_field="currency_id")
+    fekra_projected_margin = fields.Float(compute="_compute_fekra_profit", string="Projected margin %", digits=(16, 1))
+    fekra_overhead_share = fields.Monetary(compute="_compute_fekra_profit", string="Overhead share (to date)", currency_field="currency_id")
+    fekra_profit_after_overhead = fields.Monetary(compute="_compute_fekra_profit", string="Profit after overhead", currency_field="currency_id")
+
+    def _fekra_overhead_ratio(self):
+        ICP = self.env["ir.config_parameter"].sudo()
+        if ICP.get_param("fekra_project_cost.allocate_overhead", "1") in ("0", "False", "false"):
+            return 0.0
+        Line = self.env["account.analytic.line"]
+        overhead = -sum(Line.search([("fekra_overhead_id", "!=", False)]).mapped("amount"))
+        all_direct = -sum(Line.search([("fekra_assignment_id", "!=", False)]).mapped("amount"))
+        return overhead / all_direct if all_direct else 0.0
+
+    def _fekra_projection_end(self):
+        today = fields.Date.context_today(self)
+        return self.date or date(today.year, 12, 31)
+
+    def _fekra_projected_salary(self, end):
+        total = 0.0
+        for a in self.with_context(active_test=False).fekra_assignment_ids.filtered("active"):
+            last = min(a.date_end, end) if a.date_end else end
+            m = a.date_start.replace(day=1)
+            while m <= last:
+                total += fekra_prorate(a.monthly_salary, m, a.date_start, last)
+                m += relativedelta(months=1)
+        return round(total, 2)
+
+    @api.depends("fekra_contract_value", "fekra_other_cost_ids.amount", "fekra_assignment_ids.monthly_salary",
+                 "fekra_assignment_ids.date_start", "fekra_assignment_ids.date_end", "date")
+    def _compute_fekra_profit(self):
+        ratio = self._fekra_overhead_ratio() if self else 0.0
+        for p in self:
+            contract = p.fekra_contract_value
+            other = sum(p.fekra_other_cost_ids.mapped("amount"))
+            direct = p.fekra_salary_cost + other
+            end = p._fekra_projection_end()
+            proj_sal = p._fekra_projected_salary(end)
+            # projected never below what is already booked
+            proj_cost = max(proj_sal, p.fekra_salary_cost) + other
+            share = round(p.fekra_salary_cost * ratio, 2)
+            p.fekra_other_cost = other
+            p.fekra_direct_cost = direct
+            p.fekra_profit = contract - direct
+            p.fekra_margin = (contract - direct) / contract * 100 if contract else 0.0
+            p.fekra_projection_date = end
+            p.fekra_projected_salary = proj_sal
+            p.fekra_projected_cost = proj_cost
+            p.fekra_projected_profit = contract - proj_cost
+            p.fekra_projected_margin = (contract - proj_cost) / contract * 100 if contract else 0.0
+            p.fekra_overhead_share = share
+            p.fekra_profit_after_overhead = contract - direct - share
 
     def _compute_fekra_salary_cost(self):
         Line = self.env["account.analytic.line"]
@@ -46,6 +111,19 @@ class ProjectProject(models.Model):
                 "salary_cost": p.fekra_salary_cost,
                 "overhead_share": (overhead * p.fekra_salary_cost / all_direct) if (allocate and all_direct) else 0.0,
                 "cost_incl_overhead": p.fekra_salary_cost + ((overhead * p.fekra_salary_cost / all_direct) if (allocate and all_direct) else 0.0),
+                "contract_value": p.fekra_contract_value,
+                "other_costs": p.fekra_other_cost,
+                "other_cost_lines": [{"name": c.name, "partner": c.partner_id.name or "", "amount": c.amount,
+                                      "date": str(c.date), "notes": c.notes or ""} for c in p.fekra_other_cost_ids],
+                "direct_cost": p.fekra_direct_cost,
+                "profit": p.fekra_profit,
+                "margin_pct": round(p.fekra_margin, 2),
+                "projected_to": str(p.fekra_projection_date),
+                "projected_salary": p.fekra_projected_salary,
+                "projected_cost": p.fekra_projected_cost,
+                "projected_profit": p.fekra_projected_profit,
+                "projected_margin_pct": round(p.fekra_projected_margin, 2),
+                "profit_after_overhead": p.fekra_profit_after_overhead,
                 "employees": [{
                     "employee": a.employee_id.name, "monthly": a.monthly_salary,
                     "start": str(a.date_start), "end": str(a.date_end or ""),

@@ -13,12 +13,39 @@
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Team Cost" name="fekra_team_cost" groups="project.group_project_manager">
+                    <group>
+                        <group string="Contract">
+                            <field name="fekra_contract_value"/>
+                            <field name="fekra_salary_cost" string="Salaries to date"/>
+                            <field name="fekra_other_cost"/>
+                            <field name="fekra_direct_cost"/>
+                            <field name="fekra_profit"/>
+                            <field name="fekra_margin"/>
+                        </group>
+                        <group string="Projection &amp; overhead">
+                            <field name="fekra_projection_date"/>
+                            <field name="fekra_projected_salary"/>
+                            <field name="fekra_projected_cost"/>
+                            <field name="fekra_projected_profit"/>
+                            <field name="fekra_projected_margin"/>
+                            <field name="fekra_overhead_share"/>
+                            <field name="fekra_profit_after_overhead"/>
+                        </group>
+                    </group>
                     <field name="fekra_clickup_list_ids"/>
                     <field name="fekra_assignment_ids" context="{'active_test': False}">
                         <list editable="bottom">
                             <field name="employee_id"/><field name="monthly_salary"/>
                             <field name="date_start"/><field name="date_end"/>
                             <field name="cost_to_date"/><field name="tasks_done"/><field name="notes"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <separator string="Other direct costs"/>
+                    <field name="fekra_other_cost_ids">
+                        <list editable="bottom">
+                            <field name="date"/><field name="name"/><field name="partner_id"/>
+                            <field name="amount" sum="Total"/><field name="notes"/>
                             <field name="currency_id" column_invisible="1"/>
                         </list>
                     </field>
