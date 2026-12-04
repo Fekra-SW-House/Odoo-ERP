@@ -44,16 +44,23 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <t t-foreach="o.fekra_claim_sections()" t-as="sec">
+                        <t t-set="bd" t-value="o.fekra_claim_breakdown()"/>
+                        <t t-foreach="bd['sections']" t-as="sec">
                             <tr style="background:#e8eef6;"><td colspan="4"><b t-esc="sec['name']"/></td></tr>
-                            <tr t-foreach="sec['lines']" t-as="l">
-                                <td t-esc="l.name"/>
-                                <td style="text-align:center;" t-esc="'%g' % l.product_uom_qty"/>
-                                <td style="text-align:center;" t-esc="'{:,.2f}'.format(l.price_unit)"/>
-                                <td style="text-align:center;" t-esc="'{:,.2f}'.format(l.price_subtotal)"/>
+                            <tr t-foreach="sec['lines']" t-as="x">
+                                <td t-esc="x['line'].name"/>
+                                <td style="text-align:center;" t-esc="'%g' % x['line'].product_uom_qty"/>
+                                <td style="text-align:center;" t-esc="'{:,.2f}'.format(x['unit'])"/>
+                                <td style="text-align:center;" t-esc="'{:,.2f}'.format(x['subtotal'])"/>
                             </tr>
                             <tr><td colspan="3" style="text-align:left;"><b>إجمالي <t t-esc="sec['name']"/></b></td>
                                 <td style="text-align:center;"><b t-esc="'{:,.2f}'.format(sec['subtotal'])"/></td></tr>
+                        </t>
+                        <t t-if="bd['pct']">
+                            <tr style="background:#f4f4f4;"><td colspan="3" style="text-align:left;"><b>إجمالي التكلفة</b></td>
+                                <td style="text-align:center;"><b t-esc="'{:,.2f}'.format(bd['cost_total'])"/></td></tr>
+                            <tr><td colspan="3" style="text-align:left;"><b>رسوم الخدمة (<t t-esc="'%g' % bd['pct']"/>%)</b></td>
+                                <td style="text-align:center;"><b t-esc="'{:,.2f}'.format(bd['fee'])"/></td></tr>
                         </t>
                     </tbody>
                 </table>

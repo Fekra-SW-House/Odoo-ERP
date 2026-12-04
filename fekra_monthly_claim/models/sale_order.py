@@ -80,6 +80,34 @@ class SaleOrder(models.Model):
                 current["subtotal"] += line.price_subtotal
         return sections
 
+    def fekra_service_fee_pct(self):
+        """Fekra service fee % (company setting of fekra_fx_pricing, 35 in production); 0 if not installed."""
+        self.ensure_one()
+        return getattr(self.company_id, "fx_service_fee_pct", 0.0) or 0.0
+
+    def fekra_claim_breakdown(self):
+        """Claim split into cost lines (service fee stripped) and ONE service-fee row.
+
+        Unit prices already contain the service fee: price = cost * (1 + pct/100). Each line is shown at
+        its cost; the fee is shown once on the total cost. Untaxed total is unchanged (fee = total - costs).
+        """
+        self.ensure_one()
+        pct = self.fekra_service_fee_pct()
+        k = 1.0 + pct / 100.0
+        cur = self.currency_id
+        sections, cost_total = [], 0.0
+        for sec in self.fekra_claim_sections():
+            lines = []
+            for l in sec["lines"]:
+                unit = cur.round(l.price_unit / k)
+                sub = cur.round(l.price_subtotal / k)
+                lines.append({"line": l, "unit": unit, "subtotal": sub})
+            sub_total = sum(x["subtotal"] for x in lines)
+            cost_total += sub_total
+            sections.append({"name": sec["name"], "lines": lines, "subtotal": sub_total})
+        fee = cur.round(self.amount_untaxed - cost_total)
+        return {"pct": pct, "sections": sections, "cost_total": cost_total, "fee": fee}
+
     def action_confirm(self):
         for o in self:
             if o.fekra_is_claim and not o.fekra_claim_invoiceable:

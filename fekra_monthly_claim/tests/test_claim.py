@@ -48,3 +48,21 @@ class TestClaim(TransactionCase):
         self.assertTrue(so2.fekra_claim_approved)
         so.fekra_credit_balance = 1000
         self.assertEqual(so.fekra_amount_due, 0.0)
+
+    def test_service_fee_split(self):
+        partner = self.env["res.partner"].create({"name": "Fee Customer"})
+        prod = self.env["product.product"].create({"name": "Tool2", "list_price": 135})
+        groups = [("Team", [{"product_id": prod.id, "name": "a", "product_uom_qty": 2, "price_unit": 135.0,
+                             "tax_ids": [(6, 0, [])], "_factor": 1.0},
+                            {"product_id": prod.id, "name": "b", "product_uom_qty": 1, "price_unit": 270.0,
+                             "tax_ids": [(6, 0, [])], "_factor": 1.0}])]
+        so = self.env["sale.order"]._fekra_build_claim(partner, date(2027, 2, 1), groups)
+        if not hasattr(so.company_id, "fx_service_fee_pct"):
+            self.skipTest("fekra_fx_pricing not installed")
+        so.company_id.fx_service_fee_pct = 35.0
+        bd = so.fekra_claim_breakdown()
+        self.assertAlmostEqual(bd["cost_total"], 400.0)
+        self.assertAlmostEqual(bd["fee"], 140.0)
+        self.assertAlmostEqual(bd["cost_total"] + bd["fee"], so.amount_untaxed)
+        html, _t = self.env["ir.actions.report"]._render_qweb_html("fekra_monthly_claim.report_claim", so.ids)
+        self.assertIn("35%", html.decode())
