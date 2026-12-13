@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fekra_outreach_email_view_list" model="ir.ui.view">
+        <field name="name">fekra.outreach.email.list</field>
+        <field name="model">fekra.outreach.email</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="status == 'skipped'" decoration-info="status == 'scheduled'"
+                  decoration-success="status == 'replied'" decoration-danger="status == 'bounced'">
+                <field name="lead_id"/>
+                <field name="partner_name" optional="show"/>
+                <field name="email_from" optional="hide"/>
+                <field name="sequence" optional="show"/>
+                <field name="step"/>
+                <field name="subject"/>
+                <field name="status" widget="badge" decoration-info="status == 'scheduled'"
+                       decoration-success="status in ('sent', 'opened', 'replied')" decoration-danger="status == 'bounced'"/>
+                <field name="scheduled_date"/>
+                <field name="sent_date"/>
+                <field name="apollo_message_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="fekra_outreach_email_view_form" model="ir.ui.view">
+        <field name="name">fekra.outreach.email.form</field>
+        <field name="model">fekra.outreach.email</field>
+        <field name="arch" type="xml">
+            <form>
+                <header><field name="status" widget="statusbar"/></header>
+                <sheet><group>
+                    <group><field name="lead_id"/><field name="sequence"/><field name="step"/><field name="subject"/></group>
+                    <group><field name="scheduled_date"/><field name="sent_date"/><field name="apollo_message_id"/></group>
+                </group></sheet>
+            </form>
+        </field>
+    </record>
+    <record id="fekra_outreach_email_view_calendar_scheduled" model="ir.ui.view">
+        <field name="name">fekra.outreach.email.calendar</field>
+        <field name="model">fekra.outreach.email</field>
+        <field name="arch" type="xml">
+            <calendar string="Outreach Emails" date_start="scheduled_date" color="status" mode="month" quick_create="0">
+                <field name="lead_id"/>
+                <field name="subject"/>
+                <field name="status" filters="1"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="fekra_outreach_email_view_calendar_sent" model="ir.ui.view">
+        <field name="name">fekra.outreach.email.calendar.sent</field>
+        <field name="model">fekra.outreach.email</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <calendar string="Sent Emails" date_start="sent_date" color="status" mode="month" quick_create="0">
+                <field name="lead_id"/>
+                <field name="subject"/>
+                <field name="status" filters="1"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="fekra_outreach_email_view_search" model="ir.ui.view">
+        <field name="name">fekra.outreach.email.search</field>
+        <field name="model">fekra.outreach.email</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="lead_id"/>
+                <field name="subject"/>
+                <field name="sequence"/>
+                <filter name="scheduled" string="Scheduled" domain="[('status', '=', 'scheduled')]"/>
+                <filter name="sent" string="Sent" domain="[('is_sent', '=', True)]"/>
+                <filter name="replied" string="Replied" domain="[('status', '=', 'replied')]"/>
+                <filter name="bounced" string="Bounced" domain="[('status', '=', 'bounced')]"/>
+                <separator/>
+                <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                <filter name="group_sequence" string="Sequence" context="{'group_by': 'sequence'}"/>
+                <filter name="group_lead" string="Lead" context="{'group_by': 'lead_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="fekra_outreach_email_action" model="ir.actions.act_window">
+        <field name="name">Email Log</field>
+        <field name="res_model">fekra.outreach.email</field>
+        <field name="view_mode">list,calendar,form</field>
+    </record>
+    <record id="fekra_outreach_email_action_sent_calendar" model="ir.actions.act_window">
+        <field name="name">Sent Emails Calendar</field>
+        <field name="res_model">fekra.outreach.email</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="view_id" ref="fekra_outreach_email_view_calendar_sent"/>
+        <field name="domain">[('is_sent', '=', True)]</field>
+    </record>
+    <menuitem id="fekra_outreach_menu_root" name="Outreach" parent="crm.crm_menu_root" sequence="15"/>
+    <menuitem id="fekra_outreach_email_menu" name="Email Log" parent="fekra_outreach_menu_root"
+              action="fekra_outreach_email_action" sequence="10"/>
+    <menuitem id="fekra_outreach_email_sent_menu" name="Sent Emails (Calendar)" parent="fekra_outreach_menu_root"
+              action="fekra_outreach_email_action_sent_calendar" sequence="20"/>
+</odoo>
